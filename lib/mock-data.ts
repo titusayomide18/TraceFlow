@@ -1,0 +1,68 @@
+import type { Incident } from "./types";
+
+export const incidents: Incident[] = [
+  {
+    id: 1,
+    title: "AxiosError: Network Error on evaluation endpoint",
+    description: "POST /api/v1/evaluation/evaluate fails from the browser while the backend remains reachable locally.",
+    category: "API",
+    severity: "High",
+    status: "Investigating",
+    updated: "8 min ago",
+    stage: "Tests",
+    evidence: [
+      { id: "ev-1", kind: "error", title: "Browser console", content: "AxiosError: Network Error", source: "Chrome console", createdAt: "18 min ago" },
+      { id: "ev-2", kind: "request", title: "Failed request", content: "POST http://127.0.0.1:8000/api/v1/evaluation/evaluate", source: "Network panel", createdAt: "17 min ago" },
+      { id: "ev-3", kind: "log", title: "Backend status", content: "Uvicorn running on 127.0.0.1:8000", source: "Terminal", createdAt: "16 min ago" },
+    ],
+    hypotheses: [
+      { id: "h-1", title: "Browser-to-API CORS or origin policy", confidence: 82, rationale: "The backend is running, but the browser reports a generic network failure before receiving an HTTP response.", status: "supported", evidenceIds: ["ev-1", "ev-3"] },
+      { id: "h-2", title: "Incorrect API base URL", confidence: 57, rationale: "The client targets loopback, which can differ between browser and server execution contexts.", status: "unverified", evidenceIds: ["ev-2"] },
+      { id: "h-3", title: "Backend route is unavailable", confidence: 21, rationale: "The endpoint may be mounted differently, but current evidence does not establish a routing failure.", status: "rejected", evidenceIds: [] },
+    ],
+    tests: [
+      { id: "t-1", title: "Inspect browser preflight and response headers", command: "curl -i -X OPTIONS <endpoint>", expected: "A successful preflight with an allowed Origin and methods.", status: "passed", result: "CORS headers appear present in local middleware configuration.", hypothesisId: "h-1" },
+      { id: "t-2", title: "Call endpoint outside the browser", command: "curl -i -X POST <endpoint>", expected: "The API should return an HTTP response rather than a transport error.", status: "pending", hypothesisId: "h-1" },
+      { id: "t-3", title: "Verify resolved API base URL", expected: "Client and backend resolve to the same reachable host and port.", status: "pending", hypothesisId: "h-2" },
+    ],
+    events: [
+      { id: "ie-1", stage: "Incident", title: "Incident created", description: "Axios network failure investigation opened.", timestamp: "18 min ago" },
+      { id: "ie-2", stage: "Evidence", title: "Browser error attached", description: "Captured AxiosError: Network Error from the console.", timestamp: "17 min ago" },
+      { id: "ie-3", stage: "Hypotheses", title: "Hypotheses ranked", description: "Three candidate causes generated from observed evidence.", timestamp: "11 min ago" },
+      { id: "ie-4", stage: "Tests", title: "First diagnostic completed", description: "Preflight configuration inspected.", timestamp: "8 min ago" },
+    ],
+  },
+  {
+    id: 2,
+    title: "Supabase session expires after refresh",
+    description: "Authenticated users intermittently lose their session after a hard refresh.",
+    category: "Authentication",
+    severity: "Medium",
+    status: "Open",
+    updated: "42 min ago",
+    stage: "Evidence",
+    evidence: [], hypotheses: [], tests: [], events: [{ id: "ie-5", stage: "Incident", title: "Incident created", description: "Session persistence issue reported.", timestamp: "42 min ago" }],
+  },
+  {
+    id: 3,
+    title: "Production checkout webhook timeout",
+    description: "Payment completion is delayed because the webhook occasionally exceeds its timeout window.",
+    category: "Payments",
+    severity: "Critical",
+    status: "Resolved",
+    updated: "Yesterday",
+    stage: "Resolution",
+    evidence: [], hypotheses: [], tests: [], events: [{ id: "ie-6", stage: "Resolution", title: "Resolution recorded", description: "Webhook timeout was resolved.", timestamp: "Yesterday" }],
+  },
+  {
+    id: 4,
+    title: "Next.js build fails during deployment",
+    description: "Production build fails during the deployment pipeline.",
+    category: "Deployment",
+    severity: "High",
+    status: "Resolved",
+    updated: "2 days ago",
+    stage: "Resolution",
+    evidence: [], hypotheses: [], tests: [], events: [{ id: "ie-7", stage: "Resolution", title: "Resolution recorded", description: "Build configuration corrected.", timestamp: "2 days ago" }],
+  },
+];
